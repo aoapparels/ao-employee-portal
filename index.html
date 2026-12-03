@@ -591,7 +591,7 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
     margin-top: 0;
 }
 
-/* ===== GATE ENTRY VERIFY & DOCUMENTS ===== */
+/* ===== GATE ENTRY VERIFY & MOBILE UPLOAD SHEET ===== */
 .gate-form-group {
     margin-top: 14px;
 }
@@ -606,23 +606,25 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
     margin-top: 0;
 }
 .gate-upload-box {
-    margin-top: 14px;
+    margin-top: 16px;
     padding: 16px;
     border: 1.5px dashed var(--gold);
     border-radius: 14px;
     background: rgba(20, 20, 19, 0.72);
     text-align: center;
 }
-.gate-upload-label {
+.gate-upload-trigger {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 10px 18px;
-    border-radius: 10px;
+    width: 100%;
+    margin-top: 0;
+    padding: 13px 18px;
+    border-radius: 12px;
     background: linear-gradient(135deg, #B89B6F, #8F7045);
     color: #0B0D06;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 800;
     cursor: pointer;
 }
@@ -649,12 +651,114 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
     border: 1px solid var(--border-gold);
     font-size: 13px;
 }
+.gate-file-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+.gate-file-thumb {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--border-gold);
+    background: #000;
+    flex-shrink: 0;
+}
+.gate-file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .gate-file-item button {
     width: auto;
     margin: 0;
-    padding: 5px 10px;
+    padding: 6px 10px;
     font-size: 11px;
+    flex-shrink: 0;
 }
+
+/* Mobile Upload Chooser Bottom Sheet */
+.ao-upload-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+}
+.ao-upload-sheet {
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(145deg, #212D2D, #141413);
+    border: 1.5px solid var(--gold);
+    border-radius: 22px;
+    padding: 20px 18px calc(env(safe-area-inset-bottom, 12px) + 18px);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.65);
+    animation: sheetSlideUp 0.22s ease-out;
+}
+@keyframes sheetSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.ao-upload-sheet-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--cream);
+    text-align: center;
+    margin-bottom: 14px;
+}
+.ao-upload-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    background: rgba(20, 20, 19, 0.9);
+    border: 1px solid var(--border-gold);
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease;
+}
+.ao-upload-option:active { transform: scale(0.98); }
+.ao-upload-option:hover { border-color: var(--gold); }
+.ao-upload-option.camera {
+    background: linear-gradient(135deg, rgba(184, 155, 111, 0.2), rgba(20, 20, 19, 0.95));
+    border-color: var(--gold);
+}
+.ao-opt-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 12px;
+    background: rgba(184, 155, 111, 0.16);
+    border: 1px solid var(--border-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+.ao-opt-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+.ao-opt-text strong {
+    font-size: 16px;
+    color: var(--cream);
+}
+.ao-opt-text small {
+    font-size: 12px;
+    color: var(--silver-sage);
+    margin-top: 2px;
+}
+
 .gate-preview-card {
     background: rgba(20, 20, 19, 0.94);
     border: 1px solid var(--gold);
@@ -854,7 +958,7 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
     <button class="gray admin-page-back-top" onclick="goHome()">← Back</button>
     <h2>Employee Gate Entry Verify</h2>
     <p style="text-align:center; color:var(--silver-sage); font-size:13px; margin-bottom:14px;">
-        Fill in the details below and upload employee verification documents (JPEG, PNG, or PDF).
+        Fill in the details below and capture photo or upload employee documents (JPEG, PNG, PDF).
     </p>
 
     <div class="gate-form-group">
@@ -878,18 +982,41 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
     </div>
 
     <div class="gate-upload-box">
-        <label class="gate-upload-label" for="gateDocumentsInput">
+        <button type="button" class="gate-upload-trigger" onclick="openGateUploadChooser()">
             <span>📎</span>
             <span>Upload Employee Documents</span>
-        </label>
-        <input type="file" id="gateDocumentsInput" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple hidden onchange="handleGateDocumentsSelect(this)">
-        <div class="gate-upload-hint">Supported formats: JPEG, PNG, PDF (Multiple files supported)</div>
+        </button>
+        <input type="file" id="gateCameraInput" accept="image/*" capture="environment" hidden onchange="handleGateDocumentsSelect(this)">
+        <input type="file" id="gateFilesInput" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple hidden onchange="handleGateDocumentsSelect(this)">
+        <div class="gate-upload-hint">Tap to choose: Capture Photo (Camera) or Upload on Files (Local Storage)</div>
         <div id="gateSelectedFileList" class="gate-file-list"></div>
     </div>
 
     <button class="green" id="gateSubmitBtn" onclick="submitGateEntryVerify()" style="margin-top:16px;">Submit Verification</button>
     <button class="gray" onclick="goHome()">Back</button>
     <div id="gateEntryStatus" class="status"></div>
+</div>
+
+<!-- MOBILE UPLOAD CHOOSER MODAL -->
+<div id="gateUploadChooserModal" class="ao-upload-modal hidden" onclick="if(event.target===this) closeGateUploadChooser()">
+    <div class="ao-upload-sheet">
+        <div class="ao-upload-sheet-title">Upload Employee Documents</div>
+        <label for="gateCameraInput" class="ao-upload-option camera">
+            <span class="ao-opt-icon">📷</span>
+            <span class="ao-opt-text">
+                <strong>Capture Photo</strong>
+                <small>Take photo directly using mobile camera</small>
+            </span>
+        </label>
+        <label for="gateFilesInput" class="ao-upload-option files">
+            <span class="ao-opt-icon">📁</span>
+            <span class="ao-opt-text">
+                <strong>Upload on Files</strong>
+                <small>Choose JPEG, PNG or PDF from local storage</small>
+            </span>
+        </label>
+        <button type="button" class="gray" onclick="closeGateUploadChooser()" style="margin-top:8px;">Cancel</button>
+    </div>
 </div>
 
 <!-- EMPLOYEE LOGIN -->
@@ -1114,6 +1241,7 @@ function hideAll(){
     document.getElementById("employeeDashboard").classList.add("hidden");
     document.getElementById("adminLoginPage").classList.add("hidden");
     document.getElementById("adminDashboard").classList.add("hidden");
+    closeGateUploadChooser();
 }
 
 function goHome(){
@@ -2043,6 +2171,8 @@ const REG_FIELD_LABELS = {
     designation: "Designation",
     employee_name: "Employee Name",
     name: "Employee Name",
+    employee_name_bangla: "Employee Name (Bangla)",
+    bangla_name: "Employee Name (Bangla)",
     father_name: "Father's Name",
     mother_name: "Mother's Name",
     spouse_name: "Spouse Name",
@@ -2096,6 +2226,7 @@ const REG_FIELD_LABELS = {
 
 const REG_PRIORITY_KEYS = [
     "temporary_id", "designation", "employee_name", "name",
+    "employee_name_bangla", "bangla_name",
     "father_name", "mother_name", "spouse_name",
     "dob", "date_of_birth", "gender", "marital_status", "blood_group", "religion", "nationality",
     "mobile", "mobile_no", "phone", "emergency_contact", "emergency_mobile",
@@ -2105,11 +2236,12 @@ const REG_PRIORITY_KEYS = [
     "present_address", "permanent_address",
     "pre_vill", "pre_po", "pre_ps", "pre_dist",
     "per_vill", "per_po", "per_ps", "per_dist",
-    "reference", "remarks", "status", "created_at"
+    "reference", "remarks", "status", "created_at", "salary"
 ];
 
 const REG_JOINING_DATE_KEYS = new Set(["joining_date", "join_date", "date_of_joining", "doj"]);
 const REG_SALARY_KEYS = new Set(["salary", "present_salary", "gross_salary", "current_salary", "expected_salary"]);
+const REG_BANGLA_NAME_KEYS = new Set(["employee_name_bangla", "bangla_name"]);
 
 function escapeHtml(val){
     return String(val ?? "")
@@ -2189,13 +2321,18 @@ function isImageField(key, value){
 }
 
 function getOrderedRegistrationEntries(data, options = {}){
-    const { excludeJoiningDate = false, excludeSalary = false } = options;
+    const { excludeJoiningDate = false, excludeSalary = false, includeBanglaNameRow = true } = options;
     const keys = Object.keys(data || {}).filter(k => {
         if(k === "id" || k === "updated_at") return false;
         if(excludeJoiningDate && REG_JOINING_DATE_KEYS.has(k)) return false;
         if(excludeSalary && REG_SALARY_KEYS.has(k)) return false;
         return true;
     });
+
+    if(includeBanglaNameRow && !keys.some(k => REG_BANGLA_NAME_KEYS.has(k))){
+        keys.push("employee_name_bangla");
+    }
+
     const priorityMap = new Map(REG_PRIORITY_KEYS.map((k, idx) => [k, idx]));
     keys.sort((a, b) => {
         const pa = priorityMap.has(a) ? priorityMap.get(a) : 9999;
@@ -2207,7 +2344,7 @@ function getOrderedRegistrationEntries(data, options = {}){
     let photoUrl = "";
     const rows = [];
     for(const key of keys){
-        const raw = data[key];
+        const raw = data ? data[key] : "";
         if(isImageField(key, raw)){
             if(!photoUrl) photoUrl = String(raw).trim();
             continue;
@@ -2279,7 +2416,8 @@ function printRegistrationForm(data){
     const salaryVal = getRegistrationSalaryValue(data);
     const { photoUrl, rows } = getOrderedRegistrationEntries(data, {
         excludeJoiningDate: true,
-        excludeSalary: true
+        excludeSalary: true,
+        includeBanglaNameRow: true
     });
 
     const tableRowsHtml = rows.map(r => `
@@ -2302,7 +2440,7 @@ function printRegistrationForm(data){
                     padding: 0;
                     background: #fff;
                     color: #111;
-                    font-family: Arial, Helvetica, sans-serif;
+                    font-family: Arial, "Noto Sans Bengali", "SolaimanLipi", Helvetica, sans-serif;
                 }
                 .print-page {
                     width: 100%;
@@ -2446,11 +2584,9 @@ function printRegistrationForm(data){
                     sheet.style.minHeight = "0";
                     sheet.style.zoom = "1";
 
-                    // Printable A4 height at 96dpi with 8mm top/bottom margin (~281mm ≈ 1062px); keep safe 1020px target
                     var targetHeight = 1020;
                     var h = sheet.scrollHeight;
 
-                    // If short, expand padding & font size cleanly so the form fills 1 full A4 page nicely
                     if(h < 820){
                         for(var i = 0; i < cells.length; i++){
                             cells[i].style.padding = "10px 12px";
@@ -2464,7 +2600,6 @@ function printRegistrationForm(data){
                         h = sheet.scrollHeight;
                     }
 
-                    // If too tall, tighten padding & font size before applying minimal zoom
                     if(h > targetHeight){
                         for(var j = 0; j < cells.length; j++){
                             cells[j].style.padding = "4.5px 8px";
@@ -2516,7 +2651,7 @@ function renderEmployeeJoiningTable(filterText = ""){
         .map((r, index) => ({ r, index }))
         .filter(({ r }) => {
             if(!query) return true;
-            const hay = `${r.temporary_id || ""} ${r.employee_name || r.name || ""} ${r.mobile || r.mobile_no || ""} ${r.designation || ""} ${getRegistrationJoiningDateValue(r)}`.toLowerCase();
+            const hay = `${r.temporary_id || ""} ${r.employee_name || r.name || ""} ${r.employee_name_bangla || r.bangla_name || ""} ${r.mobile || r.mobile_no || ""} ${r.designation || ""} ${getRegistrationJoiningDateValue(r)}`.toLowerCase();
             return hay.includes(query);
         });
 
@@ -2546,7 +2681,10 @@ function renderEmployeeJoiningTable(filterText = ""){
                             <td>${visibleIdx + 1}</td>
                             <td><b>${escapeHtml(r.temporary_id || "—")}</b></td>
                             <td>${escapeHtml(r.designation || "—")}</td>
-                            <td>${escapeHtml(r.employee_name || r.name || "—")}</td>
+                            <td>
+                                ${escapeHtml(r.employee_name || r.name || "—")}
+                                ${(r.employee_name_bangla || r.bangla_name) ? `<div style="font-size:12px;color:var(--gold);margin-top:2px;">${escapeHtml(r.employee_name_bangla || r.bangla_name)}</div>` : ""}
+                            </td>
                             <td>${escapeHtml(getRegistrationJoiningDateValue(r))}</td>
                             <td>${escapeHtml(getRegistrationSalaryValue(r) || "—")}</td>
                             <td>${escapeHtml(r.mobile || r.mobile_no || "—")}</td>
@@ -2580,9 +2718,20 @@ function editJoiningEmployee(index){
         if(typeof val === "string" && val.startsWith("data:image/")) return false;
         return true;
     });
+    if(!editableKeys.some(k => REG_BANGLA_NAME_KEYS.has(k))){
+        editableKeys.push("employee_name_bangla");
+    }
     if(!editableKeys.some(k => REG_SALARY_KEYS.has(k))){
         editableKeys.push("salary");
     }
+
+    const priorityMap = new Map(REG_PRIORITY_KEYS.map((k, idx) => [k, idx]));
+    editableKeys.sort((a, b) => {
+        const pa = priorityMap.has(a) ? priorityMap.get(a) : 9999;
+        const pb = priorityMap.has(b) ? priorityMap.get(b) : 9999;
+        if(pa !== pb) return pa - pb;
+        return a.localeCompare(b);
+    });
 
     panel.className = "joining-edit-card";
     panel.innerHTML = `
@@ -2598,7 +2747,9 @@ function editJoiningEmployee(index){
                 const isLong = /address|remarks|note/i.test(k) || String(val).length > 60;
                 const placeholder = REG_JOINING_DATE_KEYS.has(k)
                     ? "e.g. 01-jan-2026"
-                    : (REG_SALARY_KEYS.has(k) ? "Enter Salary e.g. 12500" : "");
+                    : (REG_SALARY_KEYS.has(k)
+                        ? "Enter Salary e.g. 12500"
+                        : (REG_BANGLA_NAME_KEYS.has(k) ? "বাংলায় নাম লিখুন" : ""));
                 return `
                     <div class="joining-edit-field">
                         <label>${escapeHtml(formatRegFieldLabel(k))}</label>
@@ -2700,7 +2851,7 @@ async function showEmployeeJoiningList(){
         ${adminBackButtonHtml()}
         <h3>Employee Joining List</h3>
         <div class="joining-toolbar">
-            <input type="text" id="joiningSearchInput" placeholder="Search by Temporary ID, Name, Designation, Joining Date or Mobile..." oninput="filterJoiningList()">
+            <input type="text" id="joiningSearchInput" placeholder="Search by Temporary ID, Name, Bangla Name, Designation, Joining Date or Mobile..." oninput="filterJoiningList()">
             <button class="green" onclick="showEmployeeJoiningList()">Refresh</button>
         </div>
         <div id="joiningListStatus" class="status"></div>
@@ -2731,6 +2882,16 @@ async function showEmployeeJoiningList(){
 let gateSelectedFiles = [];
 let gateVerificationRows = [];
 
+function openGateUploadChooser(){
+    const modal = document.getElementById("gateUploadChooserModal");
+    if(modal) modal.classList.remove("hidden");
+}
+
+function closeGateUploadChooser(){
+    const modal = document.getElementById("gateUploadChooserModal");
+    if(modal) modal.classList.add("hidden");
+}
+
 function setGateEntryStatus(msg, type=""){
     const el = document.getElementById("gateEntryStatus");
     if(!el) return;
@@ -2741,18 +2902,60 @@ function setGateEntryStatus(msg, type=""){
 function isSupportedGateDoc(file){
     const type = String(file?.type || "").toLowerCase();
     const name = String(file?.name || "").toLowerCase();
-    return type === "image/jpeg" || type === "image/jpg" || type === "image/png" || type === "application/pdf"
-        || /\.(jpe?g|png|pdf)$/i.test(name);
+    return type.startsWith("image/") || type === "application/pdf" || /\.(jpe?g|png|webp|heic|pdf)$/i.test(name);
+}
+
+async function normalizeCameraOrDocFile(file){
+    const type = String(file?.type || "").toLowerCase();
+    const name = String(file?.name || "document");
+    if(type === "application/pdf" || /\.pdf$/i.test(name)){
+        return { uploadBody: file, contentType: "application/pdf", fileName: name };
+    }
+    const isStandardImage = type === "image/jpeg" || type === "image/jpg" || type === "image/png";
+    if(isStandardImage && (file.size || 0) <= 6 * 1024 * 1024){
+        return {
+            uploadBody: file,
+            contentType: type === "image/png" ? "image/png" : "image/jpeg",
+            fileName: name
+        };
+    }
+
+    // Convert large camera photos or webp/heic images to readable JPEG
+    try{
+        const bitmap = await createImageBitmap(file);
+        let width = bitmap.width, height = bitmap.height;
+        const maxSide = 1800;
+        if(Math.max(width, height) > maxSide){
+            const scale = maxSide / Math.max(width, height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d", { alpha: false });
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.88));
+        if(blob){
+            const base = name.replace(/\.[^.]+$/, "") || "captured_photo";
+            return { uploadBody: blob, contentType: "image/jpeg", fileName: base + ".jpg" };
+        }
+    }catch(e){}
+
+    return { uploadBody: file, contentType: type || "image/jpeg", fileName: name };
 }
 
 function handleGateDocumentsSelect(input){
+    closeGateUploadChooser();
     const files = Array.from(input?.files || []);
     if(!files.length) return;
 
     const rejected = [];
     files.forEach(file => {
         if(isSupportedGateDoc(file)){
-            gateSelectedFiles.push(file);
+            const isImage = String(file.type || "").toLowerCase().startsWith("image/") || /\.(jpe?g|png|webp|heic)$/i.test(file.name || "");
+            const previewUrl = isImage ? URL.createObjectURL(file) : "";
+            gateSelectedFiles.push({ file, previewUrl, isImage });
         } else {
             rejected.push(file.name);
         }
@@ -2768,6 +2971,8 @@ function handleGateDocumentsSelect(input){
 }
 
 function removeGateSelectedFile(index){
+    const item = gateSelectedFiles[index];
+    if(item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
     gateSelectedFiles.splice(index, 1);
     renderGateSelectedFiles();
 }
@@ -2779,11 +2984,16 @@ function renderGateSelectedFiles(){
         box.innerHTML = "";
         return;
     }
-    box.innerHTML = gateSelectedFiles.map((file, i) => {
-        const kb = Math.max(1, Math.round((file.size || 0) / 1024));
+    box.innerHTML = gateSelectedFiles.map((item, i) => {
+        const kb = Math.max(1, Math.round((item.file.size || 0) / 1024));
         return `
             <div class="gate-file-item">
-                <span>📄 ${escapeHtml(file.name)} (${kb} KB)</span>
+                <div class="gate-file-meta">
+                    ${item.isImage && item.previewUrl
+                        ? `<img class="gate-file-thumb" src="${item.previewUrl}" alt="Preview">`
+                        : `<span style="font-size:22px;">📄</span>`}
+                    <span class="gate-file-name">${escapeHtml(item.file.name || "Captured Photo")} (${kb} KB)</span>
+                </div>
                 <button type="button" class="red" onclick="removeGateSelectedFile(${i})">Remove</button>
             </div>`;
     }).join("");
@@ -2826,24 +3036,24 @@ async function submitGateEntryVerify(){
     try{
         const uploadedDocs = [];
         for(let i = 0; i < gateSelectedFiles.length; i++){
-            const file = gateSelectedFiles[i];
-            const safeName = String(file.name || "document").replace(/[^a-zA-Z0-9._-]/g, "_");
+            const rawFile = gateSelectedFiles[i].file;
+            const prepared = await normalizeCameraOrDocFile(rawFile);
+            const safeName = String(prepared.fileName || "document").replace(/[^a-zA-Z0-9._-]/g, "_");
             const storagePath = `verify/${Date.now()}_${i}_${safeName}`;
-            const contentType = file.type || (/\.pdf$/i.test(safeName) ? "application/pdf" : (/\.png$/i.test(safeName) ? "image/png" : "image/jpeg"));
 
             const { error: uploadErr } = await supabaseClient.storage
                 .from(GATE_VERIFY_BUCKET)
-                .upload(storagePath, file, { upsert: false, contentType });
+                .upload(storagePath, prepared.uploadBody, { upsert: false, contentType: prepared.contentType });
 
             if(uploadErr) throw uploadErr;
 
             const { data: urlData } = supabaseClient.storage.from(GATE_VERIFY_BUCKET).getPublicUrl(storagePath);
             uploadedDocs.push({
-                name: file.name,
+                name: prepared.fileName,
                 path: storagePath,
                 url: urlData?.publicUrl || "",
-                type: contentType,
-                size: file.size || 0
+                type: prepared.contentType,
+                size: prepared.uploadBody.size || rawFile.size || 0
             });
         }
 
@@ -2864,6 +3074,7 @@ async function submitGateEntryVerify(){
         document.getElementById("gateEmpName").value = "";
         document.getElementById("gateSection").value = "";
         document.getElementById("gateDesignation").value = "";
+        gateSelectedFiles.forEach(item => { if(item.previewUrl) URL.revokeObjectURL(item.previewUrl); });
         gateSelectedFiles = [];
         renderGateSelectedFiles();
         setGateEntryStatus("<b>Success!</b> Gate Entry Verification submitted successfully.", "success");
