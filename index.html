@@ -591,6 +591,142 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
     margin-top: 0;
 }
 
+/* ===== GATE ENTRY VERIFY & DOCUMENTS ===== */
+.gate-form-group {
+    margin-top: 14px;
+}
+.gate-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 5px;
+}
+.gate-form-group input {
+    margin-top: 0;
+}
+.gate-upload-box {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1.5px dashed var(--gold);
+    border-radius: 14px;
+    background: rgba(20, 20, 19, 0.72);
+    text-align: center;
+}
+.gate-upload-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #B89B6F, #8F7045);
+    color: #0B0D06;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.gate-upload-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--silver-sage);
+}
+.gate-file-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+}
+.gate-file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(33, 45, 45, 0.8);
+    border: 1px solid var(--border-gold);
+    font-size: 13px;
+}
+.gate-file-item button {
+    width: auto;
+    margin: 0;
+    padding: 5px 10px;
+    font-size: 11px;
+}
+.gate-preview-card {
+    background: rgba(20, 20, 19, 0.94);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+.gate-preview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.gate-preview-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.gate-preview-actions button {
+    width: auto;
+    margin: 0;
+    padding: 7px 14px;
+    font-size: 13px;
+}
+.gate-doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+.gate-doc-card {
+    background: rgba(33, 45, 45, 0.75);
+    border: 1px solid var(--border-gold);
+    border-radius: 12px;
+    padding: 12px;
+}
+.gate-doc-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 8px;
+    word-break: break-all;
+}
+.gate-doc-card img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #000;
+    border: 1px solid var(--border-gold);
+}
+.gate-doc-card iframe {
+    width: 100%;
+    height: 380px;
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    background: #fff;
+}
+.gate-doc-open-link {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--gold);
+    color: #0B0D06;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+}
+
 /* Responsive adjustments */
 @media(max-width: 700px) {
     .employee-menu-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -667,6 +803,16 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
             <div class="action-arrow">›</div>
         </div>
 
+        <!-- EMPLOYEE GATE ENTRY VERIFY -->
+        <div class="ao-action-card" onclick="showGateEntryVerifyPage()">
+            <div class="action-icon">🪪</div>
+            <div class="action-info">
+                <div class="action-title">Employee Gate Entry Verify</div>
+                <div class="action-desc">Submit gate verification &amp; upload employee documents</div>
+            </div>
+            <div class="action-arrow">›</div>
+        </div>
+
         <!-- ADMIN ACCESS -->
         <div class="ao-action-card" onclick="showAdminLogin()">
             <div class="action-icon">⚙️</div>
@@ -701,6 +847,49 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
         <div id="registrationSearchStatus" class="status"></div>
         <div id="registrationSearchResult"></div>
     </div>
+</div>
+
+<!-- EMPLOYEE GATE ENTRY VERIFY -->
+<div class="card hidden" id="gateEntryVerifyPage" style="max-width:650px; margin:30px auto;">
+    <button class="gray admin-page-back-top" onclick="goHome()">← Back</button>
+    <h2>Employee Gate Entry Verify</h2>
+    <p style="text-align:center; color:var(--silver-sage); font-size:13px; margin-bottom:14px;">
+        Fill in the details below and upload employee verification documents (JPEG, PNG, or PDF).
+    </p>
+
+    <div class="gate-form-group">
+        <label for="gateRefPersonName">Ref: Person Name :</label>
+        <input type="text" id="gateRefPersonName" placeholder="Enter Reference Person Name">
+    </div>
+
+    <div class="gate-form-group">
+        <label for="gateEmpName">Employee Name :</label>
+        <input type="text" id="gateEmpName" placeholder="Enter Employee Name">
+    </div>
+
+    <div class="gate-form-group">
+        <label for="gateSection">Section :</label>
+        <input type="text" id="gateSection" placeholder="Enter Section">
+    </div>
+
+    <div class="gate-form-group">
+        <label for="gateDesignation">Designation :</label>
+        <input type="text" id="gateDesignation" placeholder="Enter Designation">
+    </div>
+
+    <div class="gate-upload-box">
+        <label class="gate-upload-label" for="gateDocumentsInput">
+            <span>📎</span>
+            <span>Upload Employee Documents</span>
+        </label>
+        <input type="file" id="gateDocumentsInput" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple hidden onchange="handleGateDocumentsSelect(this)">
+        <div class="gate-upload-hint">Supported formats: JPEG, PNG, PDF (Multiple files supported)</div>
+        <div id="gateSelectedFileList" class="gate-file-list"></div>
+    </div>
+
+    <button class="green" id="gateSubmitBtn" onclick="submitGateEntryVerify()" style="margin-top:16px;">Submit Verification</button>
+    <button class="gray" onclick="goHome()">Back</button>
+    <div id="gateEntryStatus" class="status"></div>
 </div>
 
 <!-- EMPLOYEE LOGIN -->
@@ -748,6 +937,7 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
             <button class="orange" type="button" onclick="openSupportInbox()">13. Support Inbox</button>
             <button class="green" type="button" onclick="showSalarySheetPanel()">14. Salary Sheet</button>
             <button class="green" type="button" onclick="window.open('machinelist.html', '_blank')">15. Machine List</button>
+            <button class="orange" type="button" onclick="showEmployeeVerificationList()">16. Employee Verification</button>
         </div>
     </div>
 
@@ -812,6 +1002,8 @@ let currentAdminUser = null;
 const SUPABASE_DASHBOARD_URL = "https://supabase.com/dashboard/project/hneomxtzhbeseqlyrszh/editor";
 const EMPLOYEE_PHOTO_BUCKET = "employee-photos";
 const EMPLOYEE_PHOTO_MAX_BYTES = 20 * 1024;
+const GATE_VERIFY_TABLE = "Employee_Gate_Entry_Verify";
+const GATE_VERIFY_BUCKET = "gate-entry-documents";
 
 const tableConfig = {
     employee: { title: "Employee Info", table: "Employee_Info", key: "Employee_ID" },
@@ -917,6 +1109,7 @@ function hideAll(){
     const shell = document.getElementById("aoHomeShell");
     if(shell) shell.classList.add("hidden");
     document.getElementById("employeeRegistrationSearchPage").classList.add("hidden");
+    document.getElementById("gateEntryVerifyPage").classList.add("hidden");
     document.getElementById("employeeLoginPage").classList.add("hidden");
     document.getElementById("employeeDashboard").classList.add("hidden");
     document.getElementById("adminLoginPage").classList.add("hidden");
@@ -944,6 +1137,15 @@ function showEmployeeRegistrationSearch(){
     hideAll();
     document.getElementById("employeeRegistrationSearchPage").classList.remove("hidden");
     const input = document.getElementById("registrationSearchId");
+    if(input) setTimeout(() => input.focus(), 80);
+}
+
+function showGateEntryVerifyPage(){
+    hideAll();
+    document.getElementById("gateEntryVerifyPage").classList.remove("hidden");
+    const status = document.getElementById("gateEntryStatus");
+    if(status){ status.className = "status"; status.textContent = ""; }
+    const input = document.getElementById("gateRefPersonName");
     if(input) setTimeout(() => input.focus(), 80);
 }
 
@@ -2093,7 +2295,7 @@ function printRegistrationForm(data){
             <meta charset="UTF-8">
             <title>Verification Form - ${escapeHtml(data.temporary_id || "")}</title>
             <style>
-                @page { size: A4 portrait; margin: 7mm 8mm; }
+                @page { size: A4 portrait; margin: 8mm; }
                 * { box-sizing: border-box; }
                 html, body {
                     margin: 0;
@@ -2104,7 +2306,8 @@ function printRegistrationForm(data){
                 }
                 .print-page {
                     width: 100%;
-                    padding: 2px;
+                    display: flex;
+                    flex-direction: column;
                 }
                 .header-wrap {
                     display: flex;
@@ -2112,15 +2315,15 @@ function printRegistrationForm(data){
                     align-items: flex-start;
                     gap: 10px;
                     border-bottom: 2px solid #111;
-                    padding-bottom: 8px;
-                    margin-bottom: 10px;
+                    padding-bottom: 10px;
+                    margin-bottom: 12px;
                 }
                 .header-left {
-                    width: 165px;
+                    width: 175px;
                     text-align: left;
-                    font-size: 12px;
+                    font-size: 13px;
                     font-weight: 700;
-                    line-height: 1.4;
+                    line-height: 1.45;
                     color: #000;
                     padding-top: 4px;
                 }
@@ -2129,24 +2332,24 @@ function printRegistrationForm(data){
                     text-align: center;
                 }
                 .header-title h2 {
-                    margin: 0 0 3px;
-                    font-size: 20px;
+                    margin: 0 0 4px;
+                    font-size: 22px;
                     color: #000;
                 }
                 .header-title h4 {
                     margin: 0;
-                    font-size: 13.5px;
+                    font-size: 15px;
                     font-weight: 700;
                     color: #222;
                 }
                 .header-right {
-                    width: 165px;
+                    width: 175px;
                     display: flex;
                     justify-content: flex-end;
                 }
                 .photo-box {
-                    width: 82px;
-                    height: 95px;
+                    width: 88px;
+                    height: 102px;
                     border: 1px solid #333;
                     object-fit: cover;
                 }
@@ -2161,11 +2364,11 @@ function printRegistrationForm(data){
                 }
                 th, td {
                     border: 1px solid #444;
-                    padding: 5px 8px;
-                    font-size: 11.5px;
-                    line-height: 1.3;
+                    padding: 7.5px 10px;
+                    font-size: 12.5px;
+                    line-height: 1.35;
                     text-align: left;
-                    vertical-align: top;
+                    vertical-align: middle;
                 }
                 th {
                     width: 32%;
@@ -2178,17 +2381,18 @@ function printRegistrationForm(data){
                     color: #111;
                 }
                 tr.salary-row th, tr.salary-row td {
-                    background: #f0f4f0;
+                    background: #eef3ee;
                     font-weight: 700;
-                    font-size: 12.5px;
-                    padding: 7px 8px;
+                    font-size: 13.5px;
+                    padding: 9px 10px;
                     border-top: 2px solid #111;
                 }
                 .sign-row {
                     display: flex;
                     justify-content: space-between;
-                    margin-top: 36px;
-                    font-size: 12px;
+                    margin-top: auto;
+                    padding-top: 42px;
+                    font-size: 13px;
                     font-weight: 700;
                     page-break-inside: avoid;
                     break-inside: avoid;
@@ -2197,7 +2401,7 @@ function printRegistrationForm(data){
                     width: 30%;
                     text-align: center;
                     border-top: 1px solid #111;
-                    padding-top: 5px;
+                    padding-top: 6px;
                 }
             </style>
         </head>
@@ -2235,12 +2439,48 @@ function printRegistrationForm(data){
                 function fitToSingleA4Page(){
                     var sheet = document.getElementById("printSheet");
                     if(!sheet) return;
+                    var cells = sheet.querySelectorAll("th, td");
+                    var salaryCells = sheet.querySelectorAll("tr.salary-row th, tr.salary-row td");
+                    var signRow = sheet.querySelector(".sign-row");
+
+                    sheet.style.minHeight = "0";
                     sheet.style.zoom = "1";
-                    var maxHeightPx = 1010;
-                    var currentHeight = sheet.scrollHeight;
-                    if(currentHeight > maxHeightPx){
-                        var scale = Math.max(0.5, (maxHeightPx / currentHeight) * 0.98);
+
+                    // Printable A4 height at 96dpi with 8mm top/bottom margin (~281mm ≈ 1062px); keep safe 1020px target
+                    var targetHeight = 1020;
+                    var h = sheet.scrollHeight;
+
+                    // If short, expand padding & font size cleanly so the form fills 1 full A4 page nicely
+                    if(h < 820){
+                        for(var i = 0; i < cells.length; i++){
+                            cells[i].style.padding = "10px 12px";
+                            cells[i].style.fontSize = "13.5px";
+                            cells[i].style.lineHeight = "1.45";
+                        }
+                        for(var s = 0; s < salaryCells.length; s++){
+                            salaryCells[s].style.padding = "11px 12px";
+                            salaryCells[s].style.fontSize = "14.5px";
+                        }
+                        h = sheet.scrollHeight;
+                    }
+
+                    // If too tall, tighten padding & font size before applying minimal zoom
+                    if(h > targetHeight){
+                        for(var j = 0; j < cells.length; j++){
+                            cells[j].style.padding = "4.5px 8px";
+                            cells[j].style.fontSize = "11px";
+                            cells[j].style.lineHeight = "1.22";
+                        }
+                        if(signRow) signRow.style.paddingTop = "24px";
+                        h = sheet.scrollHeight;
+                    }
+
+                    if(h > targetHeight){
+                        var scale = Math.max(0.55, (targetHeight / h) * 0.99);
                         sheet.style.zoom = scale.toFixed(3);
+                        sheet.style.minHeight = Math.round(targetHeight / scale) + "px";
+                    } else {
+                        sheet.style.minHeight = targetHeight + "px";
                     }
                 }
                 window.onload = function(){
@@ -2295,6 +2535,7 @@ function renderEmployeeJoiningTable(filterText = ""){
                         <th>Designation</th>
                         <th>Name</th>
                         <th>Joining Date</th>
+                        <th>Salary</th>
                         <th>Mobile</th>
                         <th>Action</th>
                     </tr>
@@ -2307,6 +2548,7 @@ function renderEmployeeJoiningTable(filterText = ""){
                             <td>${escapeHtml(r.designation || "—")}</td>
                             <td>${escapeHtml(r.employee_name || r.name || "—")}</td>
                             <td>${escapeHtml(getRegistrationJoiningDateValue(r))}</td>
+                            <td>${escapeHtml(getRegistrationSalaryValue(r) || "—")}</td>
                             <td>${escapeHtml(r.mobile || r.mobile_no || "—")}</td>
                             <td>
                                 <div class="joining-actions">
@@ -2338,6 +2580,9 @@ function editJoiningEmployee(index){
         if(typeof val === "string" && val.startsWith("data:image/")) return false;
         return true;
     });
+    if(!editableKeys.some(k => REG_SALARY_KEYS.has(k))){
+        editableKeys.push("salary");
+    }
 
     panel.className = "joining-edit-card";
     panel.innerHTML = `
@@ -2351,7 +2596,9 @@ function editJoiningEmployee(index){
                 let val = record[k] ?? "";
                 if(REG_JOINING_DATE_KEYS.has(k) && val) val = formatJoiningDate(val);
                 const isLong = /address|remarks|note/i.test(k) || String(val).length > 60;
-                const placeholder = REG_JOINING_DATE_KEYS.has(k) ? "e.g. 01-jan-2026" : "";
+                const placeholder = REG_JOINING_DATE_KEYS.has(k)
+                    ? "e.g. 01-jan-2026"
+                    : (REG_SALARY_KEYS.has(k) ? "Enter Salary e.g. 12500" : "");
                 return `
                     <div class="joining-edit-field">
                         <label>${escapeHtml(formatRegFieldLabel(k))}</label>
@@ -2387,6 +2634,9 @@ async function saveJoiningEmployeeEdit(index){
         let val = el.value.trim();
         if(REG_JOINING_DATE_KEYS.has(key) && val !== ""){
             val = formatJoiningDate(val);
+        }
+        if(!Object.prototype.hasOwnProperty.call(record, key) && val === ""){
+            return;
         }
         updates[key] = (val === "" && record[key] === null) ? null : val;
     });
@@ -2475,6 +2725,427 @@ async function showEmployeeJoiningList(){
         return;
     }
     renderEmployeeJoiningTable();
+}
+
+/* ===== EMPLOYEE GATE ENTRY VERIFY & ADMIN VERIFICATION ===== */
+let gateSelectedFiles = [];
+let gateVerificationRows = [];
+
+function setGateEntryStatus(msg, type=""){
+    const el = document.getElementById("gateEntryStatus");
+    if(!el) return;
+    el.className = "status" + (type ? " " + type : "");
+    el.innerHTML = msg;
+}
+
+function isSupportedGateDoc(file){
+    const type = String(file?.type || "").toLowerCase();
+    const name = String(file?.name || "").toLowerCase();
+    return type === "image/jpeg" || type === "image/jpg" || type === "image/png" || type === "application/pdf"
+        || /\.(jpe?g|png|pdf)$/i.test(name);
+}
+
+function handleGateDocumentsSelect(input){
+    const files = Array.from(input?.files || []);
+    if(!files.length) return;
+
+    const rejected = [];
+    files.forEach(file => {
+        if(isSupportedGateDoc(file)){
+            gateSelectedFiles.push(file);
+        } else {
+            rejected.push(file.name);
+        }
+    });
+    input.value = "";
+    renderGateSelectedFiles();
+
+    if(rejected.length){
+        setGateEntryStatus(`Unsupported format skipped: ${escapeHtml(rejected.join(", "))}. Only JPEG, PNG, PDF allowed.`, "error");
+    } else {
+        setGateEntryStatus("");
+    }
+}
+
+function removeGateSelectedFile(index){
+    gateSelectedFiles.splice(index, 1);
+    renderGateSelectedFiles();
+}
+
+function renderGateSelectedFiles(){
+    const box = document.getElementById("gateSelectedFileList");
+    if(!box) return;
+    if(!gateSelectedFiles.length){
+        box.innerHTML = "";
+        return;
+    }
+    box.innerHTML = gateSelectedFiles.map((file, i) => {
+        const kb = Math.max(1, Math.round((file.size || 0) / 1024));
+        return `
+            <div class="gate-file-item">
+                <span>📄 ${escapeHtml(file.name)} (${kb} KB)</span>
+                <button type="button" class="red" onclick="removeGateSelectedFile(${i})">Remove</button>
+            </div>`;
+    }).join("");
+}
+
+function normalizeGateDocUrl(doc){
+    if(!doc) return "";
+    if(doc.url) return doc.url;
+    if(doc.path){
+        const { data } = supabaseClient.storage.from(GATE_VERIFY_BUCKET).getPublicUrl(doc.path);
+        return data?.publicUrl || "";
+    }
+    return "";
+}
+
+function isPdfDocument(doc){
+    const type = String(doc?.type || "").toLowerCase();
+    const name = String(doc?.name || doc?.url || "").toLowerCase();
+    return type.includes("pdf") || /\.pdf(\?|$)/i.test(name);
+}
+
+async function submitGateEntryVerify(){
+    const refPerson = document.getElementById("gateRefPersonName")?.value.trim();
+    const empName = document.getElementById("gateEmpName")?.value.trim();
+    const section = document.getElementById("gateSection")?.value.trim();
+    const designation = document.getElementById("gateDesignation")?.value.trim();
+
+    if(!refPerson || !empName || !section || !designation){
+        setGateEntryStatus("Please fill Ref: Person Name, Employee Name, Section, and Designation.", "error");
+        return;
+    }
+    if(!gateSelectedFiles.length && !confirm("No document selected. Submit without attachment?")){
+        return;
+    }
+
+    const submitBtn = document.getElementById("gateSubmitBtn");
+    if(submitBtn) submitBtn.disabled = true;
+    setGateEntryStatus("Uploading documents and submitting...");
+
+    try{
+        const uploadedDocs = [];
+        for(let i = 0; i < gateSelectedFiles.length; i++){
+            const file = gateSelectedFiles[i];
+            const safeName = String(file.name || "document").replace(/[^a-zA-Z0-9._-]/g, "_");
+            const storagePath = `verify/${Date.now()}_${i}_${safeName}`;
+            const contentType = file.type || (/\.pdf$/i.test(safeName) ? "application/pdf" : (/\.png$/i.test(safeName) ? "image/png" : "image/jpeg"));
+
+            const { error: uploadErr } = await supabaseClient.storage
+                .from(GATE_VERIFY_BUCKET)
+                .upload(storagePath, file, { upsert: false, contentType });
+
+            if(uploadErr) throw uploadErr;
+
+            const { data: urlData } = supabaseClient.storage.from(GATE_VERIFY_BUCKET).getPublicUrl(storagePath);
+            uploadedDocs.push({
+                name: file.name,
+                path: storagePath,
+                url: urlData?.publicUrl || "",
+                type: contentType,
+                size: file.size || 0
+            });
+        }
+
+        const { error: insertErr } = await supabaseClient
+            .from(GATE_VERIFY_TABLE)
+            .insert([{
+                ref_person_name: refPerson,
+                employee_name: empName,
+                section: section,
+                designation: designation,
+                documents: uploadedDocs,
+                status: "Pending"
+            }]);
+
+        if(insertErr) throw insertErr;
+
+        document.getElementById("gateRefPersonName").value = "";
+        document.getElementById("gateEmpName").value = "";
+        document.getElementById("gateSection").value = "";
+        document.getElementById("gateDesignation").value = "";
+        gateSelectedFiles = [];
+        renderGateSelectedFiles();
+        setGateEntryStatus("<b>Success!</b> Gate Entry Verification submitted successfully.", "success");
+    }catch(err){
+        setGateEntryStatus("Submit failed: " + escapeHtml(err.message), "error");
+    }finally{
+        if(submitBtn) submitBtn.disabled = false;
+    }
+}
+
+function setGateVerifyAdminStatus(msg, type=""){
+    const el = document.getElementById("gateVerifyAdminStatus");
+    if(!el) return;
+    el.className = "status" + (type ? " " + type : "");
+    el.innerHTML = msg;
+}
+
+async function showEmployeeVerificationList(){
+    activateAdminSubPage();
+    document.getElementById("adminView").innerHTML = `
+        ${adminBackButtonHtml()}
+        <h3>Employee Verification</h3>
+        <div class="joining-toolbar">
+            <input type="text" id="gateVerifySearchInput" placeholder="Search by Ref Person, Employee Name, Section or Designation..." oninput="filterGateVerificationList()">
+            <button class="green" onclick="showEmployeeVerificationList()">Refresh</button>
+        </div>
+        <div id="gateVerifyAdminStatus" class="status"></div>
+        <div id="gateVerificationPreview" class="hidden"></div>
+        <div id="gateVerificationTableWrap"><div class="status">Loading...</div></div>`;
+
+    const { data, error } = await supabaseClient
+        .from(GATE_VERIFY_TABLE)
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200);
+
+    if(error){
+        document.getElementById("gateVerificationTableWrap").innerHTML = "";
+        setGateVerifyAdminStatus("Failed to load verification list: " + escapeHtml(error.message), "error");
+        return;
+    }
+
+    gateVerificationRows = data || [];
+    if(!gateVerificationRows.length){
+        document.getElementById("gateVerificationTableWrap").innerHTML = "<p>No gate entry verification records found.</p>";
+        return;
+    }
+    renderGateVerificationTable();
+}
+
+function renderGateVerificationTable(filterText = ""){
+    const box = document.getElementById("gateVerificationTableWrap");
+    if(!box) return;
+
+    const query = String(filterText || "").trim().toLowerCase();
+    const indexedRows = gateVerificationRows
+        .map((r, index) => ({ r, index }))
+        .filter(({ r }) => {
+            if(!query) return true;
+            const hay = `${r.ref_person_name || ""} ${r.employee_name || ""} ${r.section || ""} ${r.designation || ""} ${r.status || ""}`.toLowerCase();
+            return hay.includes(query);
+        });
+
+    if(!indexedRows.length){
+        box.innerHTML = "<p style='margin-top:10px;'>No matching verification records found.</p>";
+        return;
+    }
+
+    box.innerHTML = `
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Date</th>
+                        <th>Ref: Person Name</th>
+                        <th>Employee Name</th>
+                        <th>Section</th>
+                        <th>Designation</th>
+                        <th>Documents</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${indexedRows.map(({ r, index }, visibleIdx) => {
+                        const docs = Array.isArray(r.documents) ? r.documents : [];
+                        const dt = r.created_at ? formatJoiningDate(r.created_at) : "—";
+                        return `
+                            <tr>
+                                <td>${visibleIdx + 1}</td>
+                                <td>${escapeHtml(dt)}</td>
+                                <td>${escapeHtml(r.ref_person_name || "—")}</td>
+                                <td><b>${escapeHtml(r.employee_name || "—")}</b></td>
+                                <td>${escapeHtml(r.section || "—")}</td>
+                                <td>${escapeHtml(r.designation || "—")}</td>
+                                <td>${docs.length ? `${docs.length} file(s)` : "None"}</td>
+                                <td>
+                                    <div class="joining-actions">
+                                        <button class="orange" onclick="previewGateVerification(${index})">Preview</button>
+                                        <button class="green" onclick="printGateVerification(${index})">Print</button>
+                                        <button class="red" onclick="removeGateVerification(${index})">Remove</button>
+                                    </div>
+                                </td>
+                            </tr>`;
+                    }).join("")}
+                </tbody>
+            </table>
+        </div>`;
+}
+
+function filterGateVerificationList(){
+    const q = document.getElementById("gateVerifySearchInput")?.value || "";
+    renderGateVerificationTable(q);
+}
+
+function previewGateVerification(index){
+    const record = gateVerificationRows[index];
+    const panel = document.getElementById("gateVerificationPreview");
+    if(!record || !panel) return;
+
+    const docs = Array.isArray(record.documents) ? record.documents : [];
+    const submittedDate = record.created_at ? new Date(record.created_at).toLocaleString("en-GB") : "—";
+
+    const docsHtml = docs.length ? docs.map((doc, i) => {
+        const url = normalizeGateDocUrl(doc);
+        const name = doc.name || `Document ${i + 1}`;
+        const isPdf = isPdfDocument(doc);
+        return `
+            <div class="gate-doc-card">
+                <div class="gate-doc-card-title">${i + 1}. ${escapeHtml(name)}</div>
+                ${isPdf
+                    ? `<iframe src="${escapeHtml(url)}" title="${escapeHtml(name)}"></iframe>`
+                    : `<img src="${escapeHtml(url)}" alt="${escapeHtml(name)}">`}
+                <div>
+                    <a class="gate-doc-open-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">Open Full File</a>
+                </div>
+            </div>`;
+    }).join("") : "<p style='color:var(--silver-sage); margin-top:10px;'>No documents attached.</p>";
+
+    panel.className = "gate-preview-card";
+    panel.innerHTML = `
+        <div class="gate-preview-head">
+            <h4 style="color:var(--cream); margin:0;">Verification Details &amp; Attachment Preview</h4>
+            <div class="gate-preview-actions">
+                <button class="green" onclick="printGateVerification(${index})">Print</button>
+                <button class="gray" onclick="closeGateVerificationPreview()">Close</button>
+            </div>
+        </div>
+        <table>
+            <tr><th style="width:30%;">Ref: Person Name</th><td>${escapeHtml(record.ref_person_name || "—")}</td></tr>
+            <tr><th>Employee Name</th><td><b>${escapeHtml(record.employee_name || "—")}</b></td></tr>
+            <tr><th>Section</th><td>${escapeHtml(record.section || "—")}</td></tr>
+            <tr><th>Designation</th><td>${escapeHtml(record.designation || "—")}</td></tr>
+            <tr><th>Submitted At</th><td>${escapeHtml(submittedDate)}</td></tr>
+        </table>
+        <h4 style="color:var(--gold); margin-top:16px;">Attached Documents (${docs.length})</h4>
+        <div class="gate-doc-grid">${docsHtml}</div>`;
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeGateVerificationPreview(){
+    const panel = document.getElementById("gateVerificationPreview");
+    if(panel){
+        panel.className = "hidden";
+        panel.innerHTML = "";
+    }
+}
+
+function printGateVerification(index){
+    const record = gateVerificationRows[index];
+    if(!record) return;
+    const win = window.open("", "_blank");
+    if(!win){ alert("Please allow popups to print this verification."); return; }
+
+    const docs = Array.isArray(record.documents) ? record.documents : [];
+    const submittedDate = record.created_at ? formatJoiningDate(record.created_at) : "—";
+
+    const docBlocksHtml = docs.length ? docs.map((doc, i) => {
+        const url = normalizeGateDocUrl(doc);
+        const name = doc.name || `Document ${i + 1}`;
+        if(isPdfDocument(doc)){
+            return `
+                <div class="doc-item">
+                    <div><b>${i + 1}. ${escapeHtml(name)}</b> (PDF Attachment)</div>
+                    <div style="font-size:11px; color:#333; margin-top:4px; word-break:break-all;">File URL: ${escapeHtml(url)}</div>
+                </div>`;
+        }
+        return `
+            <div class="doc-item">
+                <div style="margin-bottom:6px;"><b>${i + 1}. ${escapeHtml(name)}</b></div>
+                <img src="${escapeHtml(url)}" alt="${escapeHtml(name)}">
+            </div>`;
+    }).join("") : "<p>No documents attached.</p>";
+
+    win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Employee Verification - ${escapeHtml(record.employee_name || "")}</title>
+            <style>
+                @page { size: A4 portrait; margin: 10mm; }
+                * { box-sizing: border-box; }
+                body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; color: #111; background: #fff; }
+                .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 14px; }
+                .header-left { width: 160px; font-size: 12px; font-weight: 700; }
+                .header-center { flex: 1; text-align: center; }
+                .header-center h2 { margin: 0 0 4px; font-size: 21px; }
+                .header-center h4 { margin: 0; font-size: 14px; color: #333; }
+                .header-right { width: 160px; text-align: right; font-size: 12px; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+                th, td { border: 1px solid #444; padding: 8px 10px; font-size: 13px; text-align: left; }
+                th { width: 32%; background: #f3f3f3; font-weight: 700; }
+                .docs-title { font-size: 14px; font-weight: 700; margin: 10px 0 8px; border-bottom: 1px solid #aaa; padding-bottom: 4px; }
+                .doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+                .doc-item { border: 1px solid #888; padding: 8px; page-break-inside: avoid; break-inside: avoid; }
+                .doc-item img { width: 100%; max-height: 280px; object-fit: contain; display: block; }
+                .sign-row { display: flex; justify-content: space-between; margin-top: 42px; font-size: 12px; font-weight: 700; page-break-inside: avoid; break-inside: avoid; }
+                .sign-box { width: 30%; text-align: center; border-top: 1px solid #111; padding-top: 5px; }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="header-left"><strong>Date:</strong><br><strong>${escapeHtml(submittedDate)}</strong></div>
+                <div class="header-center">
+                    <h2>A&amp;O Apparels Pvt Ltd</h2>
+                    <h4>Employee Gate Entry Verification</h4>
+                </div>
+                <div class="header-right">Status: <b>${escapeHtml(record.status || "Pending")}</b></div>
+            </div>
+            <table>
+                <tr><th>Ref: Person Name</th><td>${escapeHtml(record.ref_person_name || "—")}</td></tr>
+                <tr><th>Employee Name</th><td><b>${escapeHtml(record.employee_name || "—")}</b></td></tr>
+                <tr><th>Section</th><td>${escapeHtml(record.section || "—")}</td></tr>
+                <tr><th>Designation</th><td>${escapeHtml(record.designation || "—")}</td></tr>
+            </table>
+            <div class="docs-title">Attached Employee Documents (${docs.length})</div>
+            <div class="${docs.length ? "doc-grid" : ""}">${docBlocksHtml}</div>
+            <div class="sign-row">
+                <div class="sign-box">Ref / Gate Security</div>
+                <div class="sign-box">Checked By (HR)</div>
+                <div class="sign-box">Approved By</div>
+            </div>
+            <script>
+                window.onload = function(){
+                    setTimeout(function(){ window.focus(); window.print(); }, 250);
+                };
+            <\/script>
+        </body>
+        </html>`);
+    win.document.close();
+}
+
+async function removeGateVerification(index){
+    const record = gateVerificationRows[index];
+    if(!record) return;
+    if(!confirm(`Are you sure you want to remove verification for ${record.employee_name || "this employee"}?`)) return;
+
+    setGateVerifyAdminStatus("Removing verification record...");
+    try{
+        const docs = Array.isArray(record.documents) ? record.documents : [];
+        const paths = docs.map(d => d.path).filter(Boolean);
+        if(paths.length){
+            await supabaseClient.storage.from(GATE_VERIFY_BUCKET).remove(paths);
+        }
+
+        const { data, error } = await supabaseClient
+            .from(GATE_VERIFY_TABLE)
+            .delete()
+            .eq("id", record.id)
+            .select();
+
+        if(error) throw error;
+        if(!data || !data.length) throw new Error("No row deleted (check Supabase DELETE RLS policy).");
+
+        gateVerificationRows.splice(index, 1);
+        closeGateVerificationPreview();
+        filterGateVerificationList();
+        setGateVerifyAdminStatus("<b>Removed!</b> Verification record deleted.", "success");
+    }catch(err){
+        setGateVerifyAdminStatus("Remove failed: " + escapeHtml(err.message), "error");
+    }
 }
 
 document.addEventListener("keypress", function(event){
