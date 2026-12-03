@@ -525,6 +525,72 @@ tr:nth-child(even) td { background: rgba(33, 45, 45, 0.35); }
 .registration-result-actions { display: flex; gap: 8px; }
 .registration-result-actions button { width: auto; margin: 0; padding: 7px 12px; font-size: 13px; }
 
+/* ===== JOINING LIST ACTIONS & EDIT PANEL ===== */
+.joining-toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    align-items: center;
+}
+.joining-toolbar input {
+    flex: 1;
+    min-width: 200px;
+    margin-top: 0;
+}
+.joining-toolbar button {
+    width: auto;
+    margin-top: 0;
+}
+.joining-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.joining-actions button {
+    width: auto;
+    margin-top: 0;
+    padding: 6px 11px;
+    font-size: 12px;
+}
+.joining-edit-card {
+    background: rgba(20, 20, 19, 0.92);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+.joining-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+.joining-edit-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 4px;
+}
+.joining-edit-field input,
+.joining-edit-field textarea {
+    margin-top: 0;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+.joining-edit-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+.joining-edit-buttons button {
+    width: auto;
+    min-width: 120px;
+    margin-top: 0;
+}
+
 /* Responsive adjustments */
 @media(max-width: 700px) {
     .employee-menu-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1767,48 +1833,409 @@ function calculateSalarySheet(){
 
 /* ===== EMPLOYEE REGISTRATION ===== */
 const EMP_REG_TABLE = "Employee_Registration";
+let employeeJoiningRows = [];
+let lastSearchedRegistration = null;
+
+const REG_FIELD_LABELS = {
+    temporary_id: "Temporary ID",
+    employee_name: "Employee Name",
+    name: "Employee Name",
+    father_name: "Father's Name",
+    mother_name: "Mother's Name",
+    spouse_name: "Spouse Name",
+    dob: "Date of Birth",
+    date_of_birth: "Date of Birth",
+    gender: "Gender",
+    marital_status: "Marital Status",
+    blood_group: "Blood Group",
+    religion: "Religion",
+    nationality: "Nationality",
+    mobile: "Mobile No",
+    mobile_no: "Mobile No",
+    phone: "Mobile No",
+    emergency_contact: "Emergency Contact",
+    emergency_mobile: "Emergency Contact",
+    nid_birth_id: "NID / Birth ID",
+    nid: "NID No",
+    nid_no: "NID No",
+    birth_certificate: "Birth Certificate No",
+    education: "Education",
+    designation: "Designation",
+    department: "Department",
+    section: "Section",
+    line: "Line",
+    experience: "Experience",
+    skill_experience: "Skill / Experience",
+    previous_company: "Previous Company",
+    expected_salary: "Expected Salary",
+    joining_date: "Joining Date",
+    present_address: "Present Address",
+    permanent_address: "Permanent Address",
+    per_vill: "Permanent Village",
+    per_po: "Permanent Post Office",
+    per_ps: "Permanent Police Station",
+    per_dist: "Permanent District",
+    pre_vill: "Present Village",
+    pre_po: "Present Post Office",
+    pre_ps: "Present Police Station",
+    pre_dist: "Present District",
+    reference: "Reference",
+    remarks: "Remarks",
+    status: "Status",
+    created_at: "Submitted At"
+};
+
+const REG_PRIORITY_KEYS = [
+    "temporary_id", "employee_name", "name", "father_name", "mother_name", "spouse_name",
+    "dob", "date_of_birth", "gender", "marital_status", "blood_group", "religion", "nationality",
+    "mobile", "mobile_no", "phone", "emergency_contact", "emergency_mobile",
+    "nid_birth_id", "nid", "nid_no", "birth_certificate", "education",
+    "designation", "department", "section", "line", "experience", "skill_experience",
+    "previous_company", "expected_salary", "joining_date",
+    "present_address", "permanent_address",
+    "pre_vill", "pre_po", "pre_ps", "pre_dist",
+    "per_vill", "per_po", "per_ps", "per_dist",
+    "reference", "remarks", "status", "created_at"
+];
+
+function escapeHtml(val){
+    return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function formatRegFieldLabel(key){
+    if(REG_FIELD_LABELS[key]) return REG_FIELD_LABELS[key];
+    return String(key || "")
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function isImageField(key, value){
+    const text = String(value || "").trim();
+    return /photo|image|pic|avatar/i.test(key) && (/^https?:\/\//i.test(text) || /^data:image\//i.test(text));
+}
+
+function getOrderedRegistrationEntries(data){
+    const keys = Object.keys(data || {}).filter(k => k !== "id" && k !== "updated_at");
+    const priorityMap = new Map(REG_PRIORITY_KEYS.map((k, idx) => [k, idx]));
+    keys.sort((a, b) => {
+        const pa = priorityMap.has(a) ? priorityMap.get(a) : 9999;
+        const pb = priorityMap.has(b) ? priorityMap.get(b) : 9999;
+        if(pa !== pb) return pa - pb;
+        return a.localeCompare(b);
+    });
+
+    let photoUrl = "";
+    const rows = [];
+    for(const key of keys){
+        const raw = data[key];
+        if(isImageField(key, raw)){
+            if(!photoUrl) photoUrl = String(raw).trim();
+            continue;
+        }
+        if(typeof raw === "string" && raw.startsWith("data:image/")) continue;
+
+        let displayVal = (raw === null || raw === undefined || String(raw).trim() === "") ? "—" : String(raw);
+        if(key === "created_at" && displayVal !== "—"){
+            const dt = new Date(displayVal);
+            if(!isNaN(dt.getTime())) displayVal = dt.toLocaleString("en-GB");
+        }
+        rows.push({ key, label: formatRegFieldLabel(key), value: displayVal });
+    }
+    return { photoUrl, rows };
+}
+
 async function searchEmployeeRegistration(){
     const id = document.getElementById("registrationSearchId")?.value.trim();
     const status = document.getElementById("registrationSearchStatus");
     const result = document.getElementById("registrationSearchResult");
-    if(!id || id.length !== 9){ status.className = "status error"; status.textContent = "Please enter a valid 9-digit Temporary ID"; return; }
+    if(!id || id.length !== 9){
+        status.className = "status error";
+        status.textContent = "Please enter a valid 9-digit Temporary ID";
+        return;
+    }
 
-    status.className = "status"; status.textContent = "Searching...";
-    const { data } = await supabaseClient.from(EMP_REG_TABLE).select("*").eq("temporary_id", id).maybeSingle();
-    if(!data){ status.className = "status error"; status.textContent = "No registration found"; result.innerHTML = ""; return; }
+    status.className = "status";
+    status.textContent = "Searching...";
+    const { data, error } = await supabaseClient.from(EMP_REG_TABLE).select("*").eq("temporary_id", id).maybeSingle();
+    if(error){
+        status.className = "status error";
+        status.textContent = "Search failed: " + error.message;
+        result.innerHTML = "";
+        return;
+    }
+    if(!data){
+        status.className = "status error";
+        status.textContent = "No registration found";
+        result.innerHTML = "";
+        return;
+    }
 
-    status.className = "status success"; status.textContent = "Found!";
+    lastSearchedRegistration = data;
+    const { rows } = getOrderedRegistrationEntries(data);
+    status.className = "status success";
+    status.textContent = "Found!";
     result.innerHTML = `
         <div class="registration-result-head">
-            <strong>ID: ${data.temporary_id} — ${data.employee_name || ""}</strong>
+            <strong>ID: ${escapeHtml(data.temporary_id)} — ${escapeHtml(data.employee_name || data.name || "")}</strong>
             <div class="registration-result-actions">
-                <button class="green" onclick='printRegistrationForm(${JSON.stringify(data)})'>Print</button>
+                <button class="green" onclick="printRegistrationForm(lastSearchedRegistration)">Print</button>
             </div>
         </div>
         <table>
-            <tr><th>Father's Name</th><td>${data.father_name || "—"}</td></tr>
-            <tr><th>Mobile</th><td>${data.mobile || "—"}</td></tr>
-            <tr><th>Designation</th><td>${data.designation || "—"}</td></tr>
-            <tr><th>Section</th><td>${data.section || "—"}</td></tr>
-            <tr><th>NID / Birth ID</th><td>${data.nid_birth_id || "—"}</td></tr>
-            <tr><th>Present Address</th><td>${data.present_address || "—"}</td></tr>
+            ${rows.map(r => `<tr><th>${escapeHtml(r.label)}</th><td>${escapeHtml(r.value)}</td></tr>`).join("")}
         </table>`;
 }
 
 function printRegistrationForm(data){
+    if(!data){ alert("No registration data found to print."); return; }
     const win = window.open("", "_blank");
+    if(!win){ alert("Please allow popups to print this form."); return; }
+
+    const { photoUrl, rows } = getOrderedRegistrationEntries(data);
+    const tableRowsHtml = rows.map(r => `
+        <tr>
+            <th>${escapeHtml(r.label)}</th>
+            <td>${escapeHtml(r.value)}</td>
+        </tr>`).join("");
+
     win.document.write(`
-        <html><head><title>Verification Form</title></head><body style="font-family:Arial; padding:20px;">
-        <h2 style="text-align:center;">A&amp;O Apparels Pvt Ltd</h2>
-        <h4 style="text-align:center;">Preliminary Verification Form</h4>
-        <p><b>Temporary ID:</b> ${data.temporary_id}</p>
-        <p><b>Name:</b> ${data.employee_name}</p>
-        <p><b>Designation:</b> ${data.designation || "—"}</p>
-        <p><b>Mobile:</b> ${data.mobile || "—"}</p>
-        <p><b>Present Address:</b> ${data.present_address || "—"}</p>
-        <script>window.print();<\/script>
-        </body></html>`);
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Verification Form - ${escapeHtml(data.temporary_id || "")}</title>
+            <style>
+                body { font-family: Arial, Helvetica, sans-serif; padding: 24px; color: #111; background: #fff; }
+                .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 16px; }
+                .header-title { flex: 1; text-align: center; }
+                .header-title h2 { margin: 0 0 4px; font-size: 22px; }
+                .header-title h4 { margin: 0; font-size: 15px; font-weight: 600; color: #333; }
+                .photo-box { width: 95px; height: 110px; border: 1px solid #333; object-fit: cover; margin-left: 12px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                th, td { border: 1px solid #444; padding: 8px 10px; font-size: 13px; text-align: left; vertical-align: top; }
+                th { width: 32%; background: #f3f3f3; font-weight: 700; }
+                td { word-break: break-word; }
+                .sign-row { display: flex; justify-content: space-between; margin-top: 48px; font-size: 13px; }
+                .sign-box { width: 30%; text-align: center; border-top: 1px solid #111; padding-top: 6px; }
+                @media print {
+                    body { padding: 10mm; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="header-wrap">
+                <div class="header-title">
+                    <h2>A&amp;O Apparels Pvt Ltd</h2>
+                    <h4>Preliminary Verification Form</h4>
+                </div>
+                ${photoUrl ? `<img class="photo-box" src="${escapeHtml(photoUrl)}" alt="Photo">` : ""}
+            </div>
+            <table>
+                <tbody>
+                    ${tableRowsHtml}
+                </tbody>
+            </table>
+            <div class="sign-row">
+                <div class="sign-box">Applicant Signature</div>
+                <div class="sign-box">Checked By (HR)</div>
+                <div class="sign-box">Approved By</div>
+            </div>
+            <script>
+                window.onload = function(){ window.focus(); window.print(); };
+            <\/script>
+        </body>
+        </html>`);
     win.document.close();
+}
+
+function setJoiningListStatus(msg, type=""){
+    const el = document.getElementById("joiningListStatus");
+    if(!el) return;
+    el.className = "status" + (type ? " " + type : "");
+    el.innerHTML = msg;
+}
+
+function getJoiningRecordIdentifier(record){
+    if(record && record.id !== undefined && record.id !== null && String(record.id) !== ""){
+        return { col: "id", val: record.id };
+    }
+    return { col: "temporary_id", val: record?.temporary_id };
+}
+
+function renderEmployeeJoiningTable(filterText = ""){
+    const box = document.getElementById("employeeJoiningTableWrap");
+    if(!box) return;
+
+    const query = String(filterText || "").trim().toLowerCase();
+    const indexedRows = employeeJoiningRows
+        .map((r, index) => ({ r, index }))
+        .filter(({ r }) => {
+            if(!query) return true;
+            const hay = `${r.temporary_id || ""} ${r.employee_name || r.name || ""} ${r.mobile || r.mobile_no || ""} ${r.designation || ""}`.toLowerCase();
+            return hay.includes(query);
+        });
+
+    if(!indexedRows.length){
+        box.innerHTML = "<p style='margin-top:10px;'>No matching registrations found.</p>";
+        return;
+    }
+
+    box.innerHTML = `
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Temporary ID</th>
+                        <th>Name</th>
+                        <th>Designation</th>
+                        <th>Mobile</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${indexedRows.map(({ r, index }, visibleIdx) => `
+                        <tr>
+                            <td>${visibleIdx + 1}</td>
+                            <td><b>${escapeHtml(r.temporary_id || "—")}</b></td>
+                            <td>${escapeHtml(r.employee_name || r.name || "—")}</td>
+                            <td>${escapeHtml(r.designation || "—")}</td>
+                            <td>${escapeHtml(r.mobile || r.mobile_no || "—")}</td>
+                            <td>
+                                <div class="joining-actions">
+                                    <button class="green" onclick="printRegistrationForm(employeeJoiningRows[${index}])">Print</button>
+                                    <button class="orange" onclick="editJoiningEmployee(${index})">Edit</button>
+                                    <button class="red" onclick="removeJoiningEmployee(${index})">Remove</button>
+                                </div>
+                            </td>
+                        </tr>`).join("")}
+                </tbody>
+            </table>
+        </div>`;
+}
+
+function filterJoiningList(){
+    const q = document.getElementById("joiningSearchInput")?.value || "";
+    renderEmployeeJoiningTable(q);
+}
+
+function editJoiningEmployee(index){
+    const record = employeeJoiningRows[index];
+    const panel = document.getElementById("joiningEditPanel");
+    if(!record || !panel) return;
+
+    const skipKeys = new Set(["id", "temporary_id", "created_at", "updated_at"]);
+    const editableKeys = Object.keys(record).filter(k => {
+        if(skipKeys.has(k)) return false;
+        const val = record[k];
+        if(typeof val === "string" && val.startsWith("data:image/")) return false;
+        return true;
+    });
+
+    panel.className = "joining-edit-card";
+    panel.innerHTML = `
+        <h4 style="color:var(--cream); margin-bottom:4px;">Edit Registration — ${escapeHtml(record.temporary_id || "")}</h4>
+        <div class="joining-edit-grid">
+            <div class="joining-edit-field">
+                <label>Temporary ID</label>
+                <input type="text" value="${escapeHtml(record.temporary_id || "")}" disabled>
+            </div>
+            ${editableKeys.map(k => {
+                const val = record[k] ?? "";
+                const isLong = /address|remarks|note/i.test(k) || String(val).length > 60;
+                return `
+                    <div class="joining-edit-field">
+                        <label>${escapeHtml(formatRegFieldLabel(k))}</label>
+                        ${isLong
+                            ? `<textarea rows="2" data-reg-field="${escapeHtml(k)}">${escapeHtml(val)}</textarea>`
+                            : `<input type="text" data-reg-field="${escapeHtml(k)}" value="${escapeHtml(val)}">`}
+                    </div>`;
+            }).join("")}
+        </div>
+        <div class="joining-edit-buttons">
+            <button class="green" onclick="saveJoiningEmployeeEdit(${index})">Save Changes</button>
+            <button class="gray" onclick="closeJoiningEditPanel()">Cancel</button>
+        </div>`;
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeJoiningEditPanel(){
+    const panel = document.getElementById("joiningEditPanel");
+    if(panel){
+        panel.className = "hidden";
+        panel.innerHTML = "";
+    }
+}
+
+async function saveJoiningEmployeeEdit(index){
+    const record = employeeJoiningRows[index];
+    const panel = document.getElementById("joiningEditPanel");
+    if(!record || !panel) return;
+
+    const updates = {};
+    panel.querySelectorAll("[data-reg-field]").forEach(el => {
+        const key = el.getAttribute("data-reg-field");
+        const val = el.value.trim();
+        updates[key] = (val === "" && record[key] === null) ? null : val;
+    });
+
+    const { col, val } = getJoiningRecordIdentifier(record);
+    setJoiningListStatus("Saving changes...");
+
+    try{
+        const { data, error } = await supabaseClient
+            .from(EMP_REG_TABLE)
+            .update(updates)
+            .eq(col, val)
+            .select()
+            .maybeSingle();
+
+        if(error) throw error;
+        if(!data) throw new Error("No row updated (check Supabase UPDATE RLS policy).");
+
+        employeeJoiningRows[index] = data;
+        closeJoiningEditPanel();
+        filterJoiningList();
+        setJoiningListStatus(`<b>Success!</b> Updated registration for ${escapeHtml(data.employee_name || data.temporary_id || "")}.`, "success");
+    }catch(err){
+        setJoiningListStatus("Update failed: " + escapeHtml(err.message), "error");
+    }
+}
+
+async function removeJoiningEmployee(index){
+    const record = employeeJoiningRows[index];
+    if(!record) return;
+
+    const empName = record.employee_name || record.name || "this employee";
+    const tempId = record.temporary_id || "";
+    if(!confirm(`Are you sure you want to remove ${empName} (${tempId})?`)) return;
+
+    const { col, val } = getJoiningRecordIdentifier(record);
+    setJoiningListStatus(`Removing ${escapeHtml(tempId)}...`);
+
+    try{
+        const { data, error } = await supabaseClient
+            .from(EMP_REG_TABLE)
+            .delete()
+            .eq(col, val)
+            .select();
+
+        if(error) throw error;
+        if(!data || !data.length) throw new Error("No row deleted (check Supabase DELETE RLS policy).");
+
+        employeeJoiningRows.splice(index, 1);
+        closeJoiningEditPanel();
+        filterJoiningList();
+        setJoiningListStatus(`<b>Removed!</b> Registration ${escapeHtml(tempId)} deleted.`, "success");
+    }catch(err){
+        setJoiningListStatus("Remove failed: " + escapeHtml(err.message), "error");
+    }
 }
 
 async function showEmployeeJoiningList(){
@@ -1816,23 +2243,32 @@ async function showEmployeeJoiningList(){
     document.getElementById("adminView").innerHTML = `
         ${adminBackButtonHtml()}
         <h3>Employee Joining List</h3>
+        <div class="joining-toolbar">
+            <input type="text" id="joiningSearchInput" placeholder="Search by Temporary ID, Name, Designation or Mobile..." oninput="filterJoiningList()">
+            <button class="green" onclick="showEmployeeJoiningList()">Refresh</button>
+        </div>
+        <div id="joiningListStatus" class="status"></div>
+        <div id="joiningEditPanel" class="hidden"></div>
         <div id="employeeJoiningTableWrap"><div class="status">Loading...</div></div>`;
-    const { data } = await supabaseClient.from(EMP_REG_TABLE).select("*").order("created_at", {ascending:false}).limit(200);
-    const box = document.getElementById("employeeJoiningTableWrap");
-    if(!data?.length){ box.innerHTML = "<p>No registrations found.</p>"; return; }
-    box.innerHTML = `
-        <table>
-            <thead><tr><th>Temporary ID</th><th>Name</th><th>Mobile</th><th>Action</th></tr></thead>
-            <tbody>
-                ${data.map(r => `
-                    <tr>
-                        <td><b>${r.temporary_id}</b></td>
-                        <td>${r.employee_name || "—"}</td>
-                        <td>${r.mobile || "—"}</td>
-                        <td><button class="green" style="width:auto; padding:6px 12px;" onclick='printRegistrationForm(${JSON.stringify(r)})'>Print</button></td>
-                    </tr>`).join("")}
-            </tbody>
-        </table>`;
+
+    const { data, error } = await supabaseClient
+        .from(EMP_REG_TABLE)
+        .select("*")
+        .order("created_at", {ascending:false})
+        .limit(200);
+
+    if(error){
+        document.getElementById("employeeJoiningTableWrap").innerHTML = "";
+        setJoiningListStatus("Failed to load list: " + escapeHtml(error.message), "error");
+        return;
+    }
+
+    employeeJoiningRows = data || [];
+    if(!employeeJoiningRows.length){
+        document.getElementById("employeeJoiningTableWrap").innerHTML = "<p>No registrations found.</p>";
+        return;
+    }
+    renderEmployeeJoiningTable();
 }
 
 document.addEventListener("keypress", function(event){
