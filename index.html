@@ -1838,6 +1838,7 @@ let lastSearchedRegistration = null;
 
 const REG_FIELD_LABELS = {
     temporary_id: "Temporary ID",
+    designation: "Designation",
     employee_name: "Employee Name",
     name: "Employee Name",
     father_name: "Father's Name",
@@ -1860,15 +1861,21 @@ const REG_FIELD_LABELS = {
     nid_no: "NID No",
     birth_certificate: "Birth Certificate No",
     education: "Education",
-    designation: "Designation",
     department: "Department",
     section: "Section",
     line: "Line",
     experience: "Experience",
     skill_experience: "Skill / Experience",
     previous_company: "Previous Company",
+    salary: "Salary",
+    present_salary: "Salary",
+    gross_salary: "Salary",
+    current_salary: "Salary",
     expected_salary: "Expected Salary",
     joining_date: "Joining Date",
+    join_date: "Joining Date",
+    date_of_joining: "Joining Date",
+    doj: "Joining Date",
     present_address: "Present Address",
     permanent_address: "Permanent Address",
     per_vill: "Permanent Village",
@@ -1886,17 +1893,21 @@ const REG_FIELD_LABELS = {
 };
 
 const REG_PRIORITY_KEYS = [
-    "temporary_id", "employee_name", "name", "father_name", "mother_name", "spouse_name",
+    "temporary_id", "designation", "employee_name", "name",
+    "father_name", "mother_name", "spouse_name",
     "dob", "date_of_birth", "gender", "marital_status", "blood_group", "religion", "nationality",
     "mobile", "mobile_no", "phone", "emergency_contact", "emergency_mobile",
     "nid_birth_id", "nid", "nid_no", "birth_certificate", "education",
-    "designation", "department", "section", "line", "experience", "skill_experience",
-    "previous_company", "expected_salary", "joining_date",
+    "department", "section", "line", "experience", "skill_experience", "previous_company",
+    "joining_date", "join_date", "date_of_joining", "doj",
     "present_address", "permanent_address",
     "pre_vill", "pre_po", "pre_ps", "pre_dist",
     "per_vill", "per_po", "per_ps", "per_dist",
     "reference", "remarks", "status", "created_at"
 ];
+
+const REG_JOINING_DATE_KEYS = new Set(["joining_date", "join_date", "date_of_joining", "doj"]);
+const REG_SALARY_KEYS = new Set(["salary", "present_salary", "gross_salary", "current_salary", "expected_salary"]);
 
 function escapeHtml(val){
     return String(val ?? "")
@@ -1915,13 +1926,74 @@ function formatRegFieldLabel(key){
         .replace(/\b\w/g, c => c.toUpperCase());
 }
 
+function formatJoiningDate(val){
+    const raw = String(val ?? "").trim();
+    if(!raw) return "—";
+    const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+
+    let m = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if(m){
+        const year = m[1];
+        const monIdx = parseInt(m[2], 10) - 1;
+        const day = String(parseInt(m[3], 10)).padStart(2, "0");
+        if(monIdx >= 0 && monIdx < 12) return `${day}-${months[monIdx]}-${year}`;
+    }
+
+    m = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if(m){
+        const day = String(parseInt(m[1], 10)).padStart(2, "0");
+        const monIdx = parseInt(m[2], 10) - 1;
+        const year = m[3];
+        if(monIdx >= 0 && monIdx < 12) return `${day}-${months[monIdx]}-${year}`;
+    }
+
+    m = raw.match(/^(\d{1,2})[-\s]([a-zA-Z]{3,})[-\s](\d{4})$/);
+    if(m){
+        const day = String(parseInt(m[1], 10)).padStart(2, "0");
+        const monShort = m[2].slice(0, 3).toLowerCase();
+        if(months.includes(monShort)) return `${day}-${monShort}-${m[3]}`;
+    }
+
+    const dt = new Date(raw);
+    if(!isNaN(dt.getTime())){
+        const day = String(dt.getDate()).padStart(2, "0");
+        const mon = months[dt.getMonth()];
+        const year = dt.getFullYear();
+        return `${day}-${mon}-${year}`;
+    }
+    return raw;
+}
+
+function getRegistrationJoiningDateValue(data){
+    if(!data) return "—";
+    const raw = data.joining_date ?? data.join_date ?? data.date_of_joining ?? data.doj ?? "";
+    return formatJoiningDate(raw);
+}
+
+function getRegistrationSalaryValue(data){
+    if(!data) return "";
+    const candidates = [data.salary, data.present_salary, data.gross_salary, data.current_salary, data.expected_salary];
+    for(const val of candidates){
+        if(val !== null && val !== undefined && String(val).trim() !== ""){
+            return String(val).trim();
+        }
+    }
+    return "";
+}
+
 function isImageField(key, value){
     const text = String(value || "").trim();
     return /photo|image|pic|avatar/i.test(key) && (/^https?:\/\//i.test(text) || /^data:image\//i.test(text));
 }
 
-function getOrderedRegistrationEntries(data){
-    const keys = Object.keys(data || {}).filter(k => k !== "id" && k !== "updated_at");
+function getOrderedRegistrationEntries(data, options = {}){
+    const { excludeJoiningDate = false, excludeSalary = false } = options;
+    const keys = Object.keys(data || {}).filter(k => {
+        if(k === "id" || k === "updated_at") return false;
+        if(excludeJoiningDate && REG_JOINING_DATE_KEYS.has(k)) return false;
+        if(excludeSalary && REG_SALARY_KEYS.has(k)) return false;
+        return true;
+    });
     const priorityMap = new Map(REG_PRIORITY_KEYS.map((k, idx) => [k, idx]));
     keys.sort((a, b) => {
         const pa = priorityMap.has(a) ? priorityMap.get(a) : 9999;
@@ -1941,7 +2013,9 @@ function getOrderedRegistrationEntries(data){
         if(typeof raw === "string" && raw.startsWith("data:image/")) continue;
 
         let displayVal = (raw === null || raw === undefined || String(raw).trim() === "") ? "—" : String(raw);
-        if(key === "created_at" && displayVal !== "—"){
+        if(REG_JOINING_DATE_KEYS.has(key) && displayVal !== "—"){
+            displayVal = formatJoiningDate(displayVal);
+        } else if(key === "created_at" && displayVal !== "—"){
             const dt = new Date(displayVal);
             if(!isNaN(dt.getTime())) displayVal = dt.toLocaleString("en-GB");
         }
@@ -1977,7 +2051,8 @@ async function searchEmployeeRegistration(){
     }
 
     lastSearchedRegistration = data;
-    const { rows } = getOrderedRegistrationEntries(data);
+    const { rows } = getOrderedRegistrationEntries(data, { excludeSalary: true });
+    const salaryVal = getRegistrationSalaryValue(data);
     status.className = "status success";
     status.textContent = "Found!";
     result.innerHTML = `
@@ -1989,6 +2064,7 @@ async function searchEmployeeRegistration(){
         </div>
         <table>
             ${rows.map(r => `<tr><th>${escapeHtml(r.label)}</th><td>${escapeHtml(r.value)}</td></tr>`).join("")}
+            <tr><th>Salary</th><td>${escapeHtml(salaryVal || "—")}</td></tr>
         </table>`;
 }
 
@@ -1997,7 +2073,13 @@ function printRegistrationForm(data){
     const win = window.open("", "_blank");
     if(!win){ alert("Please allow popups to print this form."); return; }
 
-    const { photoUrl, rows } = getOrderedRegistrationEntries(data);
+    const joiningDateFormatted = getRegistrationJoiningDateValue(data);
+    const salaryVal = getRegistrationSalaryValue(data);
+    const { photoUrl, rows } = getOrderedRegistrationEntries(data, {
+        excludeJoiningDate: true,
+        excludeSalary: true
+    });
+
     const tableRowsHtml = rows.map(r => `
         <tr>
             <th>${escapeHtml(r.label)}</th>
@@ -2011,43 +2093,160 @@ function printRegistrationForm(data){
             <meta charset="UTF-8">
             <title>Verification Form - ${escapeHtml(data.temporary_id || "")}</title>
             <style>
-                body { font-family: Arial, Helvetica, sans-serif; padding: 24px; color: #111; background: #fff; }
-                .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 16px; }
-                .header-title { flex: 1; text-align: center; }
-                .header-title h2 { margin: 0 0 4px; font-size: 22px; }
-                .header-title h4 { margin: 0; font-size: 15px; font-weight: 600; color: #333; }
-                .photo-box { width: 95px; height: 110px; border: 1px solid #333; object-fit: cover; margin-left: 12px; }
-                table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-                th, td { border: 1px solid #444; padding: 8px 10px; font-size: 13px; text-align: left; vertical-align: top; }
-                th { width: 32%; background: #f3f3f3; font-weight: 700; }
-                td { word-break: break-word; }
-                .sign-row { display: flex; justify-content: space-between; margin-top: 48px; font-size: 13px; }
-                .sign-box { width: 30%; text-align: center; border-top: 1px solid #111; padding-top: 6px; }
-                @media print {
-                    body { padding: 10mm; }
+                @page { size: A4 portrait; margin: 7mm 8mm; }
+                * { box-sizing: border-box; }
+                html, body {
+                    margin: 0;
+                    padding: 0;
+                    background: #fff;
+                    color: #111;
+                    font-family: Arial, Helvetica, sans-serif;
+                }
+                .print-page {
+                    width: 100%;
+                    padding: 2px;
+                }
+                .header-wrap {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-start;
+                    gap: 10px;
+                    border-bottom: 2px solid #111;
+                    padding-bottom: 8px;
+                    margin-bottom: 10px;
+                }
+                .header-left {
+                    width: 165px;
+                    text-align: left;
+                    font-size: 12px;
+                    font-weight: 700;
+                    line-height: 1.4;
+                    color: #000;
+                    padding-top: 4px;
+                }
+                .header-title {
+                    flex: 1;
+                    text-align: center;
+                }
+                .header-title h2 {
+                    margin: 0 0 3px;
+                    font-size: 20px;
+                    color: #000;
+                }
+                .header-title h4 {
+                    margin: 0;
+                    font-size: 13.5px;
+                    font-weight: 700;
+                    color: #222;
+                }
+                .header-right {
+                    width: 165px;
+                    display: flex;
+                    justify-content: flex-end;
+                }
+                .photo-box {
+                    width: 82px;
+                    height: 95px;
+                    border: 1px solid #333;
+                    object-fit: cover;
+                }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 4px;
+                }
+                tr {
+                    page-break-inside: avoid;
+                    break-inside: avoid;
+                }
+                th, td {
+                    border: 1px solid #444;
+                    padding: 5px 8px;
+                    font-size: 11.5px;
+                    line-height: 1.3;
+                    text-align: left;
+                    vertical-align: top;
+                }
+                th {
+                    width: 32%;
+                    background: #f3f3f3;
+                    font-weight: 700;
+                    color: #111;
+                }
+                td {
+                    word-break: break-word;
+                    color: #111;
+                }
+                tr.salary-row th, tr.salary-row td {
+                    background: #f0f4f0;
+                    font-weight: 700;
+                    font-size: 12.5px;
+                    padding: 7px 8px;
+                    border-top: 2px solid #111;
+                }
+                .sign-row {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-top: 36px;
+                    font-size: 12px;
+                    font-weight: 700;
+                    page-break-inside: avoid;
+                    break-inside: avoid;
+                }
+                .sign-box {
+                    width: 30%;
+                    text-align: center;
+                    border-top: 1px solid #111;
+                    padding-top: 5px;
                 }
             </style>
         </head>
         <body>
-            <div class="header-wrap">
-                <div class="header-title">
-                    <h2>A&amp;O Apparels Pvt Ltd</h2>
-                    <h4>Preliminary Verification Form</h4>
+            <div class="print-page" id="printSheet">
+                <div class="header-wrap">
+                    <div class="header-left">
+                        <strong>Joining Date:</strong><br>
+                        <strong>${escapeHtml(joiningDateFormatted)}</strong>
+                    </div>
+                    <div class="header-title">
+                        <h2>A&amp;O Apparels Pvt Ltd</h2>
+                        <h4>Preliminary Verification Form</h4>
+                    </div>
+                    <div class="header-right">
+                        ${photoUrl ? `<img class="photo-box" src="${escapeHtml(photoUrl)}" alt="Photo">` : ""}
+                    </div>
                 </div>
-                ${photoUrl ? `<img class="photo-box" src="${escapeHtml(photoUrl)}" alt="Photo">` : ""}
-            </div>
-            <table>
-                <tbody>
-                    ${tableRowsHtml}
-                </tbody>
-            </table>
-            <div class="sign-row">
-                <div class="sign-box">Applicant Signature</div>
-                <div class="sign-box">Checked By (HR)</div>
-                <div class="sign-box">Approved By</div>
+                <table>
+                    <tbody>
+                        ${tableRowsHtml}
+                        <tr class="salary-row">
+                            <th>Salary</th>
+                            <td>${salaryVal ? escapeHtml(salaryVal) : "&nbsp;"}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="sign-row">
+                    <div class="sign-box">Applicant Signature</div>
+                    <div class="sign-box">Checked By (HR)</div>
+                    <div class="sign-box">Approved By</div>
+                </div>
             </div>
             <script>
-                window.onload = function(){ window.focus(); window.print(); };
+                function fitToSingleA4Page(){
+                    var sheet = document.getElementById("printSheet");
+                    if(!sheet) return;
+                    sheet.style.zoom = "1";
+                    var maxHeightPx = 1010;
+                    var currentHeight = sheet.scrollHeight;
+                    if(currentHeight > maxHeightPx){
+                        var scale = Math.max(0.5, (maxHeightPx / currentHeight) * 0.98);
+                        sheet.style.zoom = scale.toFixed(3);
+                    }
+                }
+                window.onload = function(){
+                    fitToSingleA4Page();
+                    setTimeout(function(){ window.focus(); window.print(); }, 120);
+                };
             <\/script>
         </body>
         </html>`);
@@ -2077,7 +2276,7 @@ function renderEmployeeJoiningTable(filterText = ""){
         .map((r, index) => ({ r, index }))
         .filter(({ r }) => {
             if(!query) return true;
-            const hay = `${r.temporary_id || ""} ${r.employee_name || r.name || ""} ${r.mobile || r.mobile_no || ""} ${r.designation || ""}`.toLowerCase();
+            const hay = `${r.temporary_id || ""} ${r.employee_name || r.name || ""} ${r.mobile || r.mobile_no || ""} ${r.designation || ""} ${getRegistrationJoiningDateValue(r)}`.toLowerCase();
             return hay.includes(query);
         });
 
@@ -2093,8 +2292,9 @@ function renderEmployeeJoiningTable(filterText = ""){
                     <tr>
                         <th>SL</th>
                         <th>Temporary ID</th>
-                        <th>Name</th>
                         <th>Designation</th>
+                        <th>Name</th>
+                        <th>Joining Date</th>
                         <th>Mobile</th>
                         <th>Action</th>
                     </tr>
@@ -2104,8 +2304,9 @@ function renderEmployeeJoiningTable(filterText = ""){
                         <tr>
                             <td>${visibleIdx + 1}</td>
                             <td><b>${escapeHtml(r.temporary_id || "—")}</b></td>
-                            <td>${escapeHtml(r.employee_name || r.name || "—")}</td>
                             <td>${escapeHtml(r.designation || "—")}</td>
+                            <td>${escapeHtml(r.employee_name || r.name || "—")}</td>
+                            <td>${escapeHtml(getRegistrationJoiningDateValue(r))}</td>
                             <td>${escapeHtml(r.mobile || r.mobile_no || "—")}</td>
                             <td>
                                 <div class="joining-actions">
@@ -2147,14 +2348,16 @@ function editJoiningEmployee(index){
                 <input type="text" value="${escapeHtml(record.temporary_id || "")}" disabled>
             </div>
             ${editableKeys.map(k => {
-                const val = record[k] ?? "";
+                let val = record[k] ?? "";
+                if(REG_JOINING_DATE_KEYS.has(k) && val) val = formatJoiningDate(val);
                 const isLong = /address|remarks|note/i.test(k) || String(val).length > 60;
+                const placeholder = REG_JOINING_DATE_KEYS.has(k) ? "e.g. 01-jan-2026" : "";
                 return `
                     <div class="joining-edit-field">
                         <label>${escapeHtml(formatRegFieldLabel(k))}</label>
                         ${isLong
                             ? `<textarea rows="2" data-reg-field="${escapeHtml(k)}">${escapeHtml(val)}</textarea>`
-                            : `<input type="text" data-reg-field="${escapeHtml(k)}" value="${escapeHtml(val)}">`}
+                            : `<input type="text" data-reg-field="${escapeHtml(k)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(placeholder)}">`}
                     </div>`;
             }).join("")}
         </div>
@@ -2181,7 +2384,10 @@ async function saveJoiningEmployeeEdit(index){
     const updates = {};
     panel.querySelectorAll("[data-reg-field]").forEach(el => {
         const key = el.getAttribute("data-reg-field");
-        const val = el.value.trim();
+        let val = el.value.trim();
+        if(REG_JOINING_DATE_KEYS.has(key) && val !== ""){
+            val = formatJoiningDate(val);
+        }
         updates[key] = (val === "" && record[key] === null) ? null : val;
     });
 
@@ -2244,7 +2450,7 @@ async function showEmployeeJoiningList(){
         ${adminBackButtonHtml()}
         <h3>Employee Joining List</h3>
         <div class="joining-toolbar">
-            <input type="text" id="joiningSearchInput" placeholder="Search by Temporary ID, Name, Designation or Mobile..." oninput="filterJoiningList()">
+            <input type="text" id="joiningSearchInput" placeholder="Search by Temporary ID, Name, Designation, Joining Date or Mobile..." oninput="filterJoiningList()">
             <button class="green" onclick="showEmployeeJoiningList()">Refresh</button>
         </div>
         <div id="joiningListStatus" class="status"></div>
